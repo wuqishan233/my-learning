@@ -254,6 +254,58 @@
         .wrong-item:last-child { border-bottom: none; }
         .wrong-item .wfr { font-weight: 700; color: var(--text-strong); }
         .wrong-item .wcn { color: var(--muted); }
+
+        /* ── Quiz history ──────────────────────────────────────────── */
+        .history-empty { color: var(--muted); font-size: 0.85rem; padding: 6px 0; }
+        .history-table {
+            width: 100%; border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .history-table th {
+            text-align: left; font-size: 0.72rem; font-weight: 800;
+            letter-spacing: 0.05em; text-transform: uppercase;
+            color: var(--muted); padding: 0 8px 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-table td {
+            padding: 7px 8px 7px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: middle;
+        }
+        .history-table tr:last-child td { border-bottom: none; }
+        .history-table .h-score { font-weight: 800; }
+        .history-table .h-good  { color: #22a050; }
+        .history-table .h-ok    { color: #e6a817; }
+        .history-table .h-bad   { color: #e04040; }
+        [data-theme="dark"] .history-table .h-ok  { color: #f0c030; }
+        [data-theme="dark"] .history-table .h-bad { color: #e07070; }
+
+        /* ── Wikipedia image panel ─────────────────────────────────── */
+        .card-image-panel {
+            margin: 0 0 14px; text-align: center;
+            animation: imgFadeIn 0.35s ease;
+        }
+        @keyframes imgFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .card-image {
+            max-height: 190px; max-width: 100%;
+            border-radius: 14px; object-fit: cover;
+            box-shadow: var(--shadow-md);
+            display: block; margin: 0 auto;
+        }
+        .card-image-credit {
+            font-size: 0.68rem; color: var(--muted);
+            margin-top: 5px; opacity: 0.55;
+        }
+        .card-image-loading {
+            height: 60px; display: flex; align-items: center;
+            justify-content: center; color: var(--muted);
+            font-size: 1.4rem; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -293,6 +345,11 @@
 
         <p id="card-count-info">共 <strong id="deck-count">—</strong> 张卡片</p>
         <button id="start-btn" onclick="startQuiz()">开始测验 →</button>
+
+        <div class="setup-section" id="history-section" style="margin-top:24px">
+            <div class="setup-label">📈 历史记录</div>
+            <div id="history-list"></div>
+        </div>
     </div>
 
     <!-- ══════════════ QUIZ SCREEN ══════════════ -->
@@ -330,6 +387,13 @@
                     <button class="speak-fab" id="back-speak" onclick="event.stopPropagation(); speakCurrent('back')">🔊</button>
                 </div>
             </div>
+        </div>
+
+        <!-- Wikipedia image panel — shown after flip for nouns -->
+        <div id="card-image-panel" class="card-image-panel" hidden>
+            <img id="card-image" class="card-image" alt=""
+                 onerror="document.getElementById('card-image-panel').hidden=true">
+            <div class="card-image-credit">📷 Wikipedia</div>
         </div>
 
         <div class="answer-row" id="answer-row">
@@ -494,30 +558,30 @@ const VOCAB = [
     {fr:'partager',     cn:'分享',        ipa:'[paʁ.ta.ʒe]',   topic:'a2'},
 
     // ── Body Parts ────────────────────────────
-    {fr:'la tête',      cn:'头',          ipa:'[la tɛt]',       topic:'corps'},
-    {fr:'le visage',    cn:'脸',          ipa:'[lə vi.zaʒ]',    topic:'corps'},
-    {fr:'les cheveux',  cn:'头发',        ipa:'[le ʃə.vø]',     topic:'corps'},
-    {fr:'le front',     cn:'额头',        ipa:'[lə fʁɔ̃]',      topic:'corps'},
-    {fr:'un œil / les yeux', cn:'眼睛',  ipa:'[œ̃ œj / le zjø]', topic:'corps'},
-    {fr:'les oreilles', cn:'耳朵',        ipa:'[le zɔ.ʁɛj]',   topic:'corps'},
-    {fr:'le nez',       cn:'鼻子',        ipa:'[lə ne]',        topic:'corps'},
-    {fr:'la bouche',    cn:'嘴巴',        ipa:'[la buʃ]',       topic:'corps'},
-    {fr:'les lèvres',   cn:'嘴唇',        ipa:'[le lɛvʁ]',      topic:'corps'},
-    {fr:'la langue',    cn:'舌头',        ipa:'[la lɑ̃ɡ]',      topic:'corps'},
-    {fr:'les dents',    cn:'牙齿',        ipa:'[le dɑ̃]',        topic:'corps'},
-    {fr:'le menton',    cn:'下巴',        ipa:'[lə mɑ̃.tɔ̃]',   topic:'corps'},
-    {fr:'le cou',       cn:'脖子',        ipa:'[lə ku]',        topic:'corps'},
-    {fr:"l'épaule",     cn:'肩膀',        ipa:'[le.pol]',       topic:'corps'},
-    {fr:'la poitrine',  cn:'胸部',        ipa:'[la pwa.tʁin]',  topic:'corps'},
-    {fr:'le dos',       cn:'背部',        ipa:'[lə do]',        topic:'corps'},
-    {fr:'le bras',      cn:'手臂',        ipa:'[lə bʁa]',       topic:'corps'},
-    {fr:'la main',      cn:'手',          ipa:'[la mɛ̃]',       topic:'corps'},
-    {fr:'les doigts',   cn:'手指',        ipa:'[le dwa]',       topic:'corps'},
-    {fr:'le ventre',    cn:'腹部',        ipa:'[lə vɑ̃tʁ]',     topic:'corps'},
-    {fr:'la cuisse',    cn:'大腿',        ipa:'[la kɥis]',      topic:'corps'},
-    {fr:'la jambe',     cn:'小腿',        ipa:'[la ʒɑ̃b]',      topic:'corps'},
-    {fr:'la cheville',  cn:'脚踝',        ipa:'[la ʃə.vij]',    topic:'corps'},
-    {fr:'le pied',      cn:'脚',          ipa:'[lə pje]',       topic:'corps'},
+    {fr:'la tête',      cn:'头',          ipa:'[la tɛt]',       topic:'corps', en:'head'},
+    {fr:'le visage',    cn:'脸',          ipa:'[lə vi.zaʒ]',    topic:'corps', en:'face'},
+    {fr:'les cheveux',  cn:'头发',        ipa:'[le ʃə.vø]',     topic:'corps', en:'hair'},
+    {fr:'le front',     cn:'额头',        ipa:'[lə fʁɔ̃]',      topic:'corps', en:'forehead'},
+    {fr:'un œil / les yeux', cn:'眼睛',  ipa:'[œ̃ œj / le zjø]', topic:'corps', en:'eye'},
+    {fr:'les oreilles', cn:'耳朵',        ipa:'[le zɔ.ʁɛj]',   topic:'corps', en:'ear'},
+    {fr:'le nez',       cn:'鼻子',        ipa:'[lə ne]',        topic:'corps', en:'nose'},
+    {fr:'la bouche',    cn:'嘴巴',        ipa:'[la buʃ]',       topic:'corps', en:'mouth'},
+    {fr:'les lèvres',   cn:'嘴唇',        ipa:'[le lɛvʁ]',      topic:'corps', en:'lip'},
+    {fr:'la langue',    cn:'舌头',        ipa:'[la lɑ̃ɡ]',      topic:'corps', en:'tongue'},
+    {fr:'les dents',    cn:'牙齿',        ipa:'[le dɑ̃]',        topic:'corps', en:'tooth'},
+    {fr:'le menton',    cn:'下巴',        ipa:'[lə mɑ̃.tɔ̃]',   topic:'corps', en:'chin'},
+    {fr:'le cou',       cn:'脖子',        ipa:'[lə ku]',        topic:'corps', en:'neck'},
+    {fr:"l'épaule",     cn:'肩膀',        ipa:'[le.pol]',       topic:'corps', en:'shoulder'},
+    {fr:'la poitrine',  cn:'胸部',        ipa:'[la pwa.tʁin]',  topic:'corps', en:'chest'},
+    {fr:'le dos',       cn:'背部',        ipa:'[lə do]',        topic:'corps', en:'back'},
+    {fr:'le bras',      cn:'手臂',        ipa:'[lə bʁa]',       topic:'corps', en:'arm'},
+    {fr:'la main',      cn:'手',          ipa:'[la mɛ̃]',       topic:'corps', en:'hand'},
+    {fr:'les doigts',   cn:'手指',        ipa:'[le dwa]',       topic:'corps', en:'finger'},
+    {fr:'le ventre',    cn:'腹部',        ipa:'[lə vɑ̃tʁ]',     topic:'corps', en:'abdomen'},
+    {fr:'la cuisse',    cn:'大腿',        ipa:'[la kɥis]',      topic:'corps', en:'thigh'},
+    {fr:'la jambe',     cn:'小腿',        ipa:'[la ʒɑ̃b]',      topic:'corps', en:'leg'},
+    {fr:'la cheville',  cn:'脚踝',        ipa:'[la ʃə.vij]',    topic:'corps', en:'ankle'},
+    {fr:'le pied',      cn:'脚',          ipa:'[lə pje]',       topic:'corps', en:'foot'},
 ];
 
 // ══════════════════════════════════════════════
@@ -682,6 +746,9 @@ function showCard() {
     inner.style.transition = '';
 
     document.getElementById('answer-row').classList.remove('visible');
+    // Reset image panel for new card
+    document.getElementById('card-image-panel').hidden = true;
+    document.getElementById('card-image').src = '';
 
     const topicLabel = TOPIC_LABELS[card.topic] || card.topic;
 
@@ -708,6 +775,7 @@ function showCard() {
     }
 
     updateProgress();
+    loadCardImage(deck[idx]);
 }
 
 function flipCard() {
@@ -792,11 +860,89 @@ function showResult() {
         const chip = groupWrap.querySelector(`[data-group="${currentFreqGroup}"]`);
         if (chip) applyChipStat(chip, stat);
     }
+
+    // Persist this quiz session to history
+    saveQuizResult(correct, correct + wrong);
 }
 
 function retryWrong() { if (wrongCards.length) startQuiz([...wrongCards]); }
 function retryAll()   { startQuiz(); }
-function goSetup()    { show('screen-setup'); updateDeckCount(); refreshAllGroupChips(); }
+function goSetup()    { show('screen-setup'); updateDeckCount(); refreshAllGroupChips(); renderHistory(); }
+
+// ══════════════════════════════════════════════
+//  QUIZ HISTORY (persistent)
+// ══════════════════════════════════════════════
+const HISTORY_KEY = 'fr_quiz_history';
+const HISTORY_MAX = 100;
+
+function currentDeckLabel() {
+    if (currentFreqGroup > 0) {
+        const start = (currentFreqGroup - 1) * 50 + 1;
+        const end   = Math.min(currentFreqGroup * 50, _fi);
+        return `高频 ${start}–${end}`;
+    }
+    if (topicState.has('all')) return '全部';
+    return [...topicState].map(t => TOPIC_LABELS[t] || t).join(' + ');
+}
+
+function saveQuizResult(correct, total) {
+    if (total === 0) return;
+    const history = loadHistory();
+    const now  = new Date();
+    const date = now.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '-');
+    const time = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    history.unshift({
+        ts:      now.getTime(),
+        date,
+        time,
+        label:   currentDeckLabel(),
+        dir:     currentMode === 'fr' ? '法→中' : '中→法',
+        correct,
+        total,
+        pct:     Math.round(correct / total * 100)
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, HISTORY_MAX)));
+}
+
+function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+    catch { return []; }
+}
+
+function renderHistory(showAll = false) {
+    const el  = document.getElementById('history-list');
+    const history = loadHistory();
+    if (!history.length) {
+        el.innerHTML = '<div class="history-empty">暂无记录，完成第一次测验后自动保存。</div>';
+        return;
+    }
+    const visible  = showAll ? history : history.slice(0, 15);
+    const hasMore  = !showAll && history.length > 15;
+    const rows = visible.map(h => {
+        const cls = h.pct >= 80 ? 'h-good' : h.pct >= 50 ? 'h-ok' : 'h-bad';
+        return `<tr>
+            <td>${h.date} ${h.time}</td>
+            <td>${h.label}</td>
+            <td>${h.dir}</td>
+            <td class="h-score ${cls}">${h.pct}%</td>
+            <td style="color:var(--muted)">${h.correct}/${h.total}</td>
+        </tr>`;
+    }).join('');
+    const moreBtn = hasMore
+        ? `<div style="text-align:center;margin-top:10px">
+               <span class="skip-link" onclick="renderHistory(true)">显示全部 ${history.length} 条 ↓</span>
+           </div>`
+        : '';
+    el.innerHTML = `<table class="history-table">
+        <thead><tr>
+            <th>时间</th><th>范围</th><th>方向</th><th>正确率</th><th>得分</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+    </table>${moreBtn}`;
+}
+
+// Render history on initial load
+renderHistory();
 
 // ══════════════════════════════════════════════
 //  KEYBOARD SHORTCUTS
@@ -837,6 +983,47 @@ function flashHint(key) {
     if (!el) return;
     el.classList.add('active');
     setTimeout(() => el.classList.remove('active'), 200);
+}
+
+// ══════════════════════════════════════════════
+//  WIKIPEDIA IMAGE AUTO-FETCH
+// ══════════════════════════════════════════════
+const WIKI_CACHE = 'fr_wiki_';
+
+async function fetchWikiImage(word) {
+    const key = WIKI_CACHE + word.toLowerCase();
+    const cached = localStorage.getItem(key);
+    if (cached !== null) return cached === 'none' ? null : cached;
+
+    try {
+        const r = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(word)}`,
+            { headers: { Accept: 'application/json' } }
+        );
+        if (!r.ok) { localStorage.setItem(key, 'none'); return null; }
+        const d = await r.json();
+        const url = d.thumbnail?.source ?? null;
+        localStorage.setItem(key, url ?? 'none');
+        return url;
+    } catch {
+        return null; // don't cache network errors — retry next time
+    }
+}
+
+async function loadCardImage(card) {
+    // Only fetch for nouns (pos:'n') or body parts; need an English lookup term
+    if (!card.en || (card.pos && card.pos !== 'n' && card.topic !== 'corps')) return;
+
+    const panel = document.getElementById('card-image-panel');
+    const img   = document.getElementById('card-image');
+
+    const url = await fetchWikiImage(card.en);
+    // Guard: user may have moved to the next card while we were fetching
+    if (deck[idx] !== card) return;
+    if (url) {
+        img.src = url;
+        panel.hidden = false;
+    }
 }
 
 // ══════════════════════════════════════════════
