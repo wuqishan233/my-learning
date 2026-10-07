@@ -156,7 +156,7 @@
             <label>第二册课数<input type="number" min="1" max="99" id="set-l2"></label>
             <label>第三册课数<input type="number" min="1" max="99" id="set-l3"></label>
         </div>
-        <p class="hint">课数默认按 36 课计算，请改成你教材的实际课数，每周的课程范围会自动重新分配。</p>
+        <p class="hint">默认按《你好！法语》36 / 36 / 24 课计算，改动后每周的课程范围会自动重新分配。</p>
         <div class="btn-row">
             <button class="btn" id="btn-export">导出进度</button>
             <button class="btn" id="btn-import">导入进度</button>
@@ -170,7 +170,7 @@
 (function () {
     const KEY = 'tcf_plan_v1';
     const DAY = 86400000;
-    const DEFAULTS = { start: '2026-10-07', exam: '2027-05-20', lessons: [36, 36, 36] };
+    const DEFAULTS = { start: '2026-10-07', exam: '2027-05-20', lessons: [36, 36, 24] };
 
     /* ── Storage ───────────────────────────────────────────────────── */
     function load() {
