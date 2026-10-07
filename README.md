@@ -11,6 +11,7 @@ All tools are accessible from the main hub page. Available content:
 - **身体部位** — 28 body parts with IPA pronunciation, Chinese translations, and interactive SVG diagram
 - **数字 0–100** — French numbers with click-to-speak and sequential read-aloud
 - **法语朗读器** — Paste any French text and listen sentence by sentence
+- **TCF Canada 备考计划** — 32-week A2 → CLB 7 study plan with daily check-ins, weekly tasks, and mock-score tracking
 - **人称代词** — Subject, tonic, possessive, direct-object, indirect-object, and reflexive pronouns with rules and examples
 
 ## ⚙️ Global Settings

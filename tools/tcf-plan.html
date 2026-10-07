@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCF Canada 备考计划 — CLB 7</title>
+    <script src="settings.js"></script>
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        body { max-width: 860px; margin: 0 auto; padding: 20px 16px 80px; }
+        h1   { text-align: center; font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+        .subtitle { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+        /* Summary stats */
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            margin-bottom: 20px;
+        }
+        .stat {
+            background: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow-sm);
+            padding: 12px 8px; text-align: center;
+        }
+        .stat b { display: block; font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+        .stat span { font-size: 0.75rem; color: var(--muted); }
+        @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+        /* Today card */
+        .today { border-top: 5px solid var(--primary); }
+        .today-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+        .today-head h2 { border: none; padding: 0; }
+        .today-week { font-size: 0.85rem; color: var(--muted); }
+        .today-note { font-size: 0.85rem; color: var(--primary); background: var(--primary-light); border-radius: 8px; padding: 8px 10px; margin: 10px 0 6px; line-height: 1.5; }
+
+        /* Checklist rows */
+        .chk {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 9px 2px; border-bottom: 1px dashed var(--item-border);
+            cursor: pointer; line-height: 1.45; font-size: 0.92rem;
+        }
+        .chk:last-child { border-bottom: none; }
+        .chk input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+        .chk.done .txt { color: var(--muted); text-decoration: line-through; }
+        .chk .min { margin-left: auto; font-size: 0.78rem; color: var(--muted); white-space: nowrap; padding-left: 8px; }
+        .chk.milestone .txt { font-weight: 700; color: var(--text-strong); }
+        .chk.milestone.done .txt { color: var(--muted); }
+
+        /* Phase sections */
+        .phase { margin-top: 28px; }
+        .phase-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding-left: 4px; }
+        .phase-head h2 { font-size: 1.15rem; font-weight: 800; }
+        .phase-head .goal { font-size: 0.82rem; color: var(--muted); }
+
+        /* Week cards */
+        details.week {
+            background: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow-sm);
+            margin-bottom: 10px; overflow: hidden; border-left: 4px solid var(--border);
+        }
+        details.week.current { border-left-color: var(--primary); }
+        details.week.complete { border-left-color: #2e9e5b; }
+        details.week summary {
+            list-style: none; cursor: pointer; padding: 12px 14px;
+            display: flex; align-items: center; gap: 10px; user-select: none;
+        }
+        details.week summary::-webkit-details-marker { display: none; }
+        details.week summary::before { content: '▸'; color: var(--muted); transition: transform 0.15s; }
+        details.week[open] summary::before { transform: rotate(90deg); }
+        .wk-num { font-weight: 800; font-size: 0.9rem; min-width: 54px; }
+        .wk-title { flex: 1; font-size: 0.9rem; }
+        .wk-date { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+        .wk-count { font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+        details.week.complete .wk-count { color: #2e9e5b; background: rgba(46,158,91,0.12); }
+        .wk-body { padding: 0 14px 10px 36px; }
+        .now-tag { font-size: 0.7rem; font-weight: 800; color: #fff; background: var(--primary); padding: 2px 7px; border-radius: 999px; }
+
+        /* Score inputs */
+        .scores { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 2px 4px; font-size: 0.85rem; align-items: center; }
+        .scores label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+        .scores input {
+            width: 72px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 0.88rem;
+        }
+        .scores input.ok  { border-color: #2e9e5b; }
+        .scores input.low { border-color: #e0793a; }
+
+        /* Settings */
+        details.settings { margin-top: 32px; }
+        details.settings summary { cursor: pointer; font-weight: 700; color: var(--muted); font-size: 0.9rem; padding: 6px 4px; }
+        .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+        .set-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+        .set-grid input {
+            padding: 7px 9px; border-radius: 8px; border: 1.5px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 0.9rem;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .btn {
+            padding: 8px 14px; border-radius: 9px; border: none; cursor: pointer;
+            background: var(--primary-light); color: var(--primary); font-weight: 700; font-size: 0.85rem;
+        }
+        .btn.danger { background: rgba(224,79,58,0.12); color: #e04f3a; }
+        .hint { font-size: 0.78rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+        /* Target table */
+        .target { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .target th, .target td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+        .target th { color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+        .target td b { color: var(--primary); }
+
+        @media (max-width: 560px) {
+            .target { font-size: 0.78rem; }
+            .target th, .target td { padding: 6px 4px; }
+            details.week summary { flex-wrap: wrap; row-gap: 4px; }
+            .wk-title { flex-basis: calc(100% - 90px); }
+            .wk-date { margin-left: 26px; }
+            .wk-body { padding-left: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="back"><a href="index.html">← 返回总目录</a></div>
+    <h1>🍁 TCF Canada 备考计划</h1>
+    <p class="subtitle">A2 → CLB 7 · 每天 2 小时 · 主教材《你好！法语》1–3 册</p>
+
+    <div class="stats">
+        <div class="stat"><b id="st-days">–</b><span>距离考试（天）</span></div>
+        <div class="stat"><b id="st-week">–</b><span>当前周</span></div>
+        <div class="stat"><b id="st-pct">–</b><span>周任务完成</span></div>
+        <div class="stat"><b id="st-streak">–</b><span>连续每日打卡</span></div>
+    </div>
+    <div class="progress-bar-wrap" style="margin: 0 auto 6px; max-width: none;">
+        <div class="progress-bar-fill" id="pbar" style="width:0"></div>
+    </div>
+    <p class="progress-label" id="plabel" style="margin-bottom: 22px;"></p>
+
+    <div class="card today" id="today"></div>
+
+    <div class="card">
+        <h2>🎯 CLB 7 分数线（四项均需达到）</h2>
+        <table class="target">
+            <tr><th>科目</th><th>形式</th><th>CLB 7</th><th>你的最新模考</th></tr>
+            <tr><td>听力 CO</td><td>39 题 · 35 分钟</td><td><b>458</b> / 699</td><td id="last-co">–</td></tr>
+            <tr><td>阅读 CE</td><td>39 题 · 60 分钟</td><td><b>453</b> / 699</td><td id="last-ce">–</td></tr>
+            <tr><td>写作 EE</td><td>3 任务 · 60 分钟</td><td><b>10</b> / 20</td><td id="last-ee">–</td></tr>
+            <tr><td>口语 EO</td><td>3 任务 · 约 12 分钟</td><td><b>10</b> / 20</td><td id="last-eo">–</td></tr>
+        </table>
+        <p class="hint">分数线依据 IRCC 对照表，报名前请到 IRCC 官网再确认一次。</p>
+    </div>
+
+    <div id="phases"></div>
+
+    <details class="settings">
+        <summary>⚙️ 计划设置 · 备份</summary>
+        <div class="set-grid">
+            <label>开始日期<input type="date" id="set-start"></label>
+            <label>目标考试日期<input type="date" id="set-exam"></label>
+            <label>第一册课数<input type="number" min="1" max="99" id="set-l1"></label>
+            <label>第二册课数<input type="number" min="1" max="99" id="set-l2"></label>
+            <label>第三册课数<input type="number" min="1" max="99" id="set-l3"></label>
+        </div>
+        <p class="hint">课数默认按 36 课计算，请改成你教材的实际课数，每周的课程范围会自动重新分配。</p>
+        <div class="btn-row">
+            <button class="btn" id="btn-export">导出进度</button>
+            <button class="btn" id="btn-import">导入进度</button>
+            <button class="btn danger" id="btn-reset">清空全部打卡</button>
+            <input type="file" id="file-import" accept="application/json" hidden>
+        </div>
+        <p class="hint">进度只保存在当前浏览器里。换设备前先“导出进度”，再到新设备上“导入”。</p>
+    </details>
+
+<script>
+(function () {
+    const KEY = 'tcf_plan_v1';
+    const DAY = 86400000;
+    const DEFAULTS = { start: '2026-10-07', exam: '2027-05-20', lessons: [36, 36, 36] };
+
+    /* ── Storage ───────────────────────────────────────────────────── */
+    function load() {
+        let s = {};
+        try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { s = {}; }
+        s.settings = Object.assign({}, DEFAULTS, s.settings || {});
+        s.done   = s.done   || {};
+        s.daily  = s.daily  || {};
+        s.scores = s.scores || {};
+        return s;
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+    let state = load();
+
+    /* ── Date helpers (local time) ─────────────────────────────────── */
+    const parse = str => { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); };
+    const iso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const md = dt => `${dt.getMonth() + 1}/${dt.getDate()}`;
+    const addDays = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+    const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+    const daysBetween = (a, b) => Math.round((b - a) / DAY);
+
+    /* ── Plan definition ───────────────────────────────────────────── */
+    // Volume schedule: [volume index, first week, number of weeks]
+    const VOLS = [[0, 0, 3], [1, 3, 6], [2, 9, 8]];
+    const VOL_NAMES = ['第一册', '第二册', '第三册'];
+
+    function lessonRange(weekIdx) {
+        for (const [v, first, n] of VOLS) {
+            if (weekIdx >= first && weekIdx < first + n) {
+                const total = state.settings.lessons[v];
+                const i = weekIdx - first;
+                const a = Math.floor(i * total / n) + 1;
+                const b = Math.max(a, Math.floor((i + 1) * total / n));
+                return `${VOL_NAMES[v]} 第 ${a}–${b} 课`;
+            }
+        }
+        return '';
+    }
+
+    const PHASES = [
+        { id: 'p1', title: '第一阶段 · 打基础', goal: 'A2 → B1 · 学完《你好！法语》三册', weeks: [0, 17] },
+        { id: 'p2', title: '第二阶段 · B2 + 应试', goal: 'B1 → B2 · 进阶语法 + 写作口语专项', weeks: [17, 28] },
+        { id: 'p3', title: '第三阶段 · 冲刺', goal: '稳定 CLB 7 · 全真模拟 + 近期机经', weeks: [28, 32] },
+    ];
+
+    // Week-specific focus: [title, extra tasks, milestone?]
+    const FOCUS = [
+        // Vol 1 — fast review
+        ['第一册快速复习 · 自我介绍', ['写口语 T1 自我介绍稿初稿（约 150 词）']],
+        ['第一册快速复习 · 现在时', ['用「动词变位表」查漏现在时不规则动词']],
+        ['第一册收尾', [], '检查点：不看稿说 1 分钟自我介绍'],
+        // Vol 2 — review + gaps
+        ['第二册 · 复合过去时', ['重点：passé composé（avoir / être 助动词、过去分词配合）']],
+        ['第二册 · 未完成过去时', ['重点：imparfait 与 passé composé 的区分']],
+        ['第二册 · 宾语代词', ['重点：COD / COI 代词的位置（用「人称代词」页复习）']],
+        ['第二册 · y 和 en', ['重点：代词 y / en']],
+        ['第二册 · 将来时', ['重点：futur simple 与 futur proche']],
+        ['第二册收尾', [], '检查点：能写 80 词讲述一段经历，正确区分 PC / IMP'],
+        // Vol 3 — new material
+        ['第三册 · 条件式', ['重点：conditionnel présent（礼貌请求、假设）']],
+        ['第三册 · 比较', ['重点：比较级与最高级']],
+        ['第三册 · 关系代词', ['重点：qui / que / où']],
+        ['第三册 · dont', ['重点：dont 与指示代词 celui / celle']],
+        ['第三册 · 间接引语', ['重点：discours indirect']],
+        ['第三册 · 虚拟式入门', ['重点：subjonctif présent（il faut que…）']],
+        ['第三册 · 愈过去时', ['重点：plus-que-parfait']],
+        ['第三册收尾', [], '检查点：TV5Monde B1 练习正确率 ≥ 70%（不达标就延长 2–4 周）'],
+        // Phase 2 — B2 + exam skills
+        ['写作 T1 · 口语 T2 入门', ['写作 T1 ×2：给朋友的邀请 / 请求', '口语 T2：每天 3 道提问练习（疑问句全形式）', '进阶语法：subjonctif 常见触发词']],
+        ['写作 T2 · 口语 T2', ['写作 T2 ×2：博客 / 经历叙述（120–150 词）', '口语 T2：每天 3 题，录音计时 5′30″', '进阶语法：表达因果的连接词']],
+        ['写作 T1/T2 · 口语 T2', ['写作 T1 + T2 各 1 篇', '口语 T2：每天 3 题', '进阶语法：表达对立让步（cependant, pourtant, bien que…）']],
+        ['写作 T2 · 口语 T2', ['写作 T2 ×2', '口语 T2：每天 3 题', '进阶语法：被动语态']],
+        ['写作 T3 入门 · 报名', ['写作 T3：练习概括两篇短文（各 40 词）', '口语 T3：准备话题 1–3（科技、环境、远程办公）'], '报名 TCF Canada，预约 5 月或 6 月考期'],
+        ['写作 T3 · 口语 T3', ['写作 T3 ×2：概括 + 论证（120–180 词）', '口语 T3：准备话题 4–6（教育、移民、城市与乡村）']],
+        ['写作 T3 · 口语 T3', ['写作 T3 ×2', '口语 T3：准备话题 7–9（社交媒体、消费、健康）']],
+        ['写作 T3 · 口语 T3', ['写作 T3 ×2', '口语 T3：准备话题 10–12（旅游、家庭、工作与生活平衡）']],
+        ['写作混合 · 口语 T3', ['写作 T1 + T3 各 1 篇', '口语 T3：准备话题 13–15（交通、语言学习、志愿活动）']],
+        ['写作混合 · 口语 T3', ['写作 T2 + T3 各 1 篇', '口语 T3：准备话题 16–18（广告、运动、阅读）']],
+        ['第二阶段收尾', ['口语 T3：准备话题 19–20（人工智能、动物保护），把 20 个话题全部过一遍'], '检查点：听力 / 阅读模考接近 450 分'],
+        // Phase 3 — sprint
+        ['冲刺 · 第 1 周', ['全真模拟 ×2（严格计时）', '最近 3 个月机经：写作 3 篇', '口语机经：每天 T2 + T3 各 1 题']],
+        ['冲刺 · 第 2 周', ['全真模拟 ×2', '机经写作 3 篇（如可能请老师批改）', '口语机经：每天 T2 + T3 各 1 题']],
+        ['冲刺 · 第 3 周', ['全真模拟 ×2', '机经写作 2 篇', '口语模拟 ×2（请人扮演考官或自录全程）']],
+        ['考前一周', ['不学新内容：只复习错题本和自己准备的稿子', '确认考点地址、证件、考试时间'], '🍁 参加 TCF Canada'],
+    ];
+
+    function weekTasks(w) {
+        const [, extra, milestone] = FOCUS[w];
+        let tasks = [];
+        if (w < 17) {
+            tasks.push('教材：' + lessonRange(w) + (w < 9 ? '（快速复习：先做练习，正确率 ≥ 80% 就跳过）' : '（精学）'));
+            tasks.push('Anki：每天 15 个新词 + 复习');
+            tasks.push('听力：RFI《Journal en français facile》精听 5 篇（听写 + 跟读）');
+            tasks.push(...extra);
+            tasks.push('周六：本周复习 + 小作文 80–120 词');
+        } else if (w < 28) {
+            tasks.push(...extra);
+            tasks.push('TCF 风格听力 / 阅读计时练习 ×3，分析错题');
+            tasks.push('词汇：按 TCF 话题积累，加上观点表达句型');
+            if ((w - 17) % 2 === 1) tasks.push('完整听力 + 阅读计时测试，记录分数');
+        } else {
+            tasks.push(...extra);
+        }
+        return { tasks, milestone, hasScore: (w >= 17 && (w - 17) % 2 === 1) || (w >= 28 && w < 31) };
+    }
+
+    // Daily routine per stage
+    function dailyItems(w, dt) {
+        if (w < 9) return [['教材快速推进', 60], ['Anki 背单词', 20], ['听力精听', 30], ['口语朗读 / 自我介绍', 10]];
+        if (w < 17) return [['教材精学', 45], ['Anki 背单词', 20], ['听力精听', 30], ['口语跟读录音', 15], ['写一段 5–8 句（用本课语法）', 10]];
+        if (w < 28) {
+            const writingDay = dt.getDate() % 2 === 1;
+            return [['进阶语法', 30], ['话题词汇', 20], ['TCF 听力 / 阅读', 30], [writingDay ? '写作练习（单日）' : '口语录音练习（双日）', 40]];
+        }
+        return [['模拟题 / 真题', 60], ['写作或口语机经', 40], ['错题复习', 20]];
+    }
+
+    const TOTAL_WEEKS = FOCUS.length;
+
+    /* ── Rendering ─────────────────────────────────────────────────── */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function currentWeek() {
+        return Math.floor(daysBetween(parse(state.settings.start), today()) / 7);
+    }
+
+    function weekStats(w) {
+        const { tasks, milestone } = weekTasks(w);
+        const n = tasks.length + (milestone ? 1 : 0);
+        let d = 0;
+        for (let i = 0; i < n; i++) if (state.done[`w${w}-${i}`]) d++;
+        return [d, n];
+    }
+
+    function chkRow(key, text, done, cls = '', min = '') {
+        return `<label class="chk ${cls} ${done ? 'done' : ''}">
+            <input type="checkbox" data-key="${key}" ${done ? 'checked' : ''}>
+            <span class="txt">${esc(text)}</span>${min ? `<span class="min">${min}′</span>` : ''}
+        </label>`;
+    }
+
+    function renderToday() {
+        const w = currentWeek();
+        const t = today();
+        const box = $('today');
+        if (w < 0) {
+            box.innerHTML = `<h2>📅 今日任务</h2><p class="today-note">计划将于 ${esc(state.settings.start)} 开始，还有 ${-daysBetween(t, parse(state.settings.start))} 天。</p>`;
+            return;
+        }
+        if (w >= TOTAL_WEEKS) {
+            box.innerHTML = `<h2>📅 今日任务</h2><p class="today-note">计划的 ${TOTAL_WEEKS} 周已经结束，祝考试顺利 🍁</p>`;
+            return;
+        }
+        const dayKey = iso(t);
+        const items = dailyItems(w, t);
+        const doneArr = state.daily[dayKey] || [];
+        const dow = t.getDay();
+        let note = `本周重点：${FOCUS[w][0]}`;
+        if (w < 17) note += ` · 教材进度：${lessonRange(w)}`;
+        if (dow === 6) note += '<br>周六：做本周复习和小作文，可以替换下面的部分任务。';
+        if (dow === 0) note += '<br>周日：休息，或者轻松输入（法语视频、播客）。';
+        const total = items.reduce((a, [, m]) => a + m, 0);
+        box.innerHTML = `
+            <div class="today-head">
+                <h2>📅 今日任务 · ${md(t)}</h2>
+                <span class="today-week">第 ${w + 1} 周 / 共 ${TOTAL_WEEKS} 周 · ${total} 分钟</span>
+            </div>
+            <p class="today-note">${esc(note).replace(/&lt;br&gt;/g, '<br>')}</p>
+            ${items.map(([txt, m], i) => chkRow(`d:${dayKey}:${i}`, txt, !!doneArr[i], '', m)).join('')}`;
+    }
+
+    function renderPhases() {
+        const cw = currentWeek();
+        const start = parse(state.settings.start);
+        const open = new Set([...document.querySelectorAll('details.week[open]')].map(d => d.dataset.w));
+        const firstRender = !$('phases').children.length;
+
+        $('phases').innerHTML = PHASES.map(p => {
+            let weeks = '';
+            for (let w = p.weeks[0]; w < p.weeks[1]; w++) {
+                const { tasks, milestone, hasScore } = weekTasks(w);
+                const [d, n] = weekStats(w);
+                const ws = addDays(start, w * 7), we = addDays(ws, 6);
+                const isOpen = firstRender ? w === cw : open.has(String(w));
+                const sc = state.scores[w] || {};
+                let body = tasks.map((txt, i) => chkRow(`w${w}-${i}`, txt, !!state.done[`w${w}-${i}`])).join('');
+                if (milestone) body += chkRow(`w${w}-${tasks.length}`, '🚩 ' + milestone, !!state.done[`w${w}-${tasks.length}`], 'milestone');
+                if (hasScore) {
+                    body += `<div class="scores">模考分数：
+                        ${['co', 'ce', 'ee', 'eo'].map(k => `<label>${k.toUpperCase()}<input type="number" data-score="${w}:${k}" value="${sc[k] ?? ''}" placeholder="${k === 'co' || k === 'ce' ? '/699' : '/20'}"></label>`).join('')}
+                    </div>`;
+                }
+                weeks += `<details class="week ${w === cw ? 'current' : ''} ${d === n ? 'complete' : ''}" data-w="${w}" ${isOpen ? 'open' : ''}>
+                    <summary>
+                        <span class="wk-num">第 ${w + 1} 周</span>
+                        <span class="wk-title">${esc(FOCUS[w][0])} ${w === cw ? '<span class="now-tag">本周</span>' : ''}</span>
+                        <span class="wk-date">${md(ws)}–${md(we)}</span>
+                        <span class="wk-count">${d}/${n}</span>
+                    </summary>
+                    <div class="wk-body">${body}</div>
+                </details>`;
+            }
+            return `<section class="phase"><div class="phase-head"><h2>${p.title}</h2><span class="goal">${p.goal}</span></div>${weeks}</section>`;
+        }).join('');
+        markScoreInputs();
+    }
+
+    function markScoreInputs() {
+        document.querySelectorAll('input[data-score]').forEach(inp => {
+            const k = inp.dataset.score.split(':')[1];
+            const th = { co: 458, ce: 453, ee: 10, eo: 10 }[k];
+            inp.classList.remove('ok', 'low');
+            if (inp.value !== '') inp.classList.add(Number(inp.value) >= th ? 'ok' : 'low');
+        });
+    }
+
+    function streak() {
+        let n = 0, dt = today();
+        const full = d => { const a = state.daily[iso(d)]; return a && a.length && a.every(Boolean) && a.length === dailyItems(daysBetween(parse(state.settings.start), d) / 7 | 0, d).length; };
+        if (!full(dt)) dt = addDays(dt, -1);
+        while (full(dt)) { n++; dt = addDays(dt, -1); }
+        return n;
+    }
+
+    function renderStats() {
+        let d = 0, n = 0;
+        for (let w = 0; w < TOTAL_WEEKS; w++) { const [a, b] = weekStats(w); d += a; n += b; }
+        const pct = Math.round(d / n * 100);
+        const cw = currentWeek();
+        $('st-days').textContent = Math.max(0, daysBetween(today(), parse(state.settings.exam)));
+        $('st-week').textContent = cw < 0 ? '未开始' : cw >= TOTAL_WEEKS ? '已结束' : `${cw + 1}/${TOTAL_WEEKS}`;
+        $('st-pct').textContent = pct + '%';
+        $('st-streak').textContent = streak() + ' 天';
+        $('pbar').style.width = pct + '%';
+        $('plabel').textContent = `已完成 ${d} / ${n} 项周任务 · 目标考试日 ${state.settings.exam}`;
+
+        for (const k of ['co', 'ce', 'ee', 'eo']) {
+            let last = '–';
+            for (let w = TOTAL_WEEKS - 1; w >= 0; w--) {
+                const v = state.scores[w] && state.scores[w][k];
+                if (v !== undefined && v !== '') { last = `${v}（第 ${w + 1} 周）`; break; }
+            }
+            $('last-' + k).textContent = last;
+        }
+    }
+
+    function renderSettings() {
+        $('set-start').value = state.settings.start;
+        $('set-exam').value = state.settings.exam;
+        state.settings.lessons.forEach((v, i) => $('set-l' + (i + 1)).value = v);
+    }
+
+    function renderAll() { renderStats(); renderToday(); renderPhases(); }
+
+    /* ── Events ────────────────────────────────────────────────────── */
+    document.addEventListener('change', e => {
+        const el = e.target;
+        if (el.dataset.key) {
+            const k = el.dataset.key;
+            if (k.startsWith('d:')) {
+                const [, day, i] = k.split(':');
+                (state.daily[day] = state.daily[day] || [])[+i] = el.checked;
+            } else {
+                if (el.checked) state.done[k] = true; else delete state.done[k];
+            }
+            save(); renderAll();
+        } else if (el.dataset.score) {
+            const [w, k] = el.dataset.score.split(':');
+            (state.scores[w] = state.scores[w] || {})[k] = el.value;
+            if (el.value === '') delete state.scores[w][k];
+            save(); markScoreInputs(); renderStats();
+        } else if (el.id === 'set-start' || el.id === 'set-exam') {
+            if (el.value) { state.settings[el.id === 'set-start' ? 'start' : 'exam'] = el.value; save(); renderAll(); }
+        } else if (/^set-l\d$/.test(el.id)) {
+            const v = parseInt(el.value, 10);
+            if (v > 0) { state.settings.lessons[+el.id.slice(-1) - 1] = v; save(); renderAll(); }
+        }
+    });
+
+    $('btn-export').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tcf-plan-${iso(today())}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    };
+    $('btn-import').onclick = () => $('file-import').click();
+    $('file-import').onchange = e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        f.text().then(txt => {
+            try {
+                const s = JSON.parse(txt);
+                if (!s || typeof s !== 'object' || !s.settings) throw 0;
+                localStorage.setItem(KEY, JSON.stringify(s));
+                state = load(); renderSettings(); renderAll();
+                alert('导入成功');
+            } catch { alert('文件格式不正确'); }
+        });
+        e.target.value = '';
+    };
+    $('btn-reset').onclick = () => {
+        if (!confirm('确定清空全部打卡记录和模考分数吗？（计划设置会保留）')) return;
+        state.done = {}; state.daily = {}; state.scores = {};
+        save(); renderAll();
+    };
+
+    renderSettings();
+    renderAll();
+})();
+</script>
+</body>
+</html>
